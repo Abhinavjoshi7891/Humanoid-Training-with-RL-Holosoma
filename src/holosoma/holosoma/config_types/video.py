@@ -75,10 +75,8 @@ class FixedCameraConfig:
     """Absolute camera target position in world coordinates [x, y, z]."""
 
 
-# Discriminated union for camera configurations
-CameraConfig = Annotated[
-    Union[SphericalCameraConfig, CartesianCameraConfig, FixedCameraConfig], Field(discriminator="type")
-]
+# Union for camera configurations (discriminator not supported in pydantic v1 dataclasses)
+CameraConfig = Union[SphericalCameraConfig, CartesianCameraConfig, FixedCameraConfig]
 
 
 @dataclass(frozen=True)
@@ -121,7 +119,7 @@ class VideoConfig:
     record_env_id: int = 0
     """Which environment to record (for multi-environment simulations)."""
 
-    camera: CameraConfig = field(default_factory=CartesianCameraConfig)
+    camera: CameraConfig = CartesianCameraConfig()
     """Camera configuration with automatic type discrimination based on 'type' field.
 
     Note: Camera-specific settings like smoothing and tracking_body_name are now part of the

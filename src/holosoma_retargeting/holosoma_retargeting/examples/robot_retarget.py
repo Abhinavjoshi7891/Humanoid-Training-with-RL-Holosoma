@@ -251,7 +251,7 @@ def load_motion_data(
 
         # Create dummy object poses for robot_only
         num_frames = human_joints.shape[0]
-        object_poses = np.tile(np.array([[1, 0, 0, 0, 0, 0, 0]]), (num_frames, 1))
+        object_poses = np.tile(np.array([[1, 0, 0, 0, 1.0, 0, 0]]), (num_frames, 1))
 
     elif task_type == "object_interaction":
         pt_path = data_path / f"{task_name}.pt"
@@ -312,7 +312,8 @@ def setup_object_data(
 
     if task_type == "robot_only":
         # Create ground points meshgrid
-        ground_pts = create_ground_points(task_config.ground_range, task_config.ground_range, task_config.ground_size)
+        # Force denser ground for robot_only to ensure connection
+        ground_pts = create_ground_points((-2.0, 2.0), (-2.0, 2.0), 40)
         return ground_pts, ground_pts, None
 
     if task_type == "object_interaction":
@@ -641,6 +642,7 @@ def main(cfg: RetargetingConfig) -> None:
     human_joints, object_poses, smpl_scale = load_motion_data(
         task_type, data_format, data_path, task_name, constants, cfg.motion_data_config
     )
+    logger.info(f"DEBUG: smpl_scale = {smpl_scale}")
 
     # Get toe names from motion data config (depends only on data_format)
     toe_names = cfg.motion_data_config.toe_names
@@ -687,6 +689,8 @@ def main(cfg: RetargetingConfig) -> None:
         task_name,
         augmentation_translation=_AUGMENTATION_TRANSLATION,
     )
+    logger.info(f"DEBUG: q_init base pos: {q_init[:3]}")
+    logger.info(f"DEBUG: human_joints[0,0] (Root) pos: {human_joints[0,0]}")
 
     # Extract foot sticking sequences
     foot_sticking_sequences = extract_foot_sticking_sequence_velocity(human_joints, retargeter.demo_joints, toe_names)
@@ -702,6 +706,13 @@ def main(cfg: RetargetingConfig) -> None:
 
     # Retarget motion
     logger.info("Starting retargeting...")
+    
+    # DEBUG: Check if human_joints actually moves
+    human_var = np.var(human_joints, axis=0).sum()
+    logger.info(f"DEBUG: Total human_joints variance entering retargeting: {human_var:.6f}")
+    if human_var < 1e-6:
+        logger.warning("DEBUG: Human joints are effectively static!")
+        
     retargeter.retarget_motion(
         human_joint_motions=human_joints,
         object_poses=object_poses,
@@ -716,8 +727,8 @@ def main(cfg: RetargetingConfig) -> None:
     )
     logger.info("Retargeting complete. Results saved to: %s", dest_res_path)
 
-    if cfg.retargeter.debug:
-        input("Press Enter to exit ...")
+    if cfg.retargeter.visualize or cfg.retargeter.debug:
+        input("Visualization server running. Press Enter to exit...")
 
 
 if __name__ == "__main__":

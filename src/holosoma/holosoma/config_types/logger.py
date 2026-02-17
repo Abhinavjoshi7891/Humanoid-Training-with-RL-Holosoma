@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from dataclasses import field
 from typing import Literal, Union
 
 from pydantic import ConfigDict, Field
@@ -21,7 +20,7 @@ class DisabledLoggerConfig:
     """Logger type identifier."""
 
     # Video recording configuration. Set to disabled by default when logger is disabled.
-    video: VideoConfig = field(default_factory=lambda: VideoConfig(enabled=False))
+    video: VideoConfig = VideoConfig(enabled=False)
     """Comprehensive video recording configuration; disabled by default when logger is disabled."""
 
     headless_recording: bool = False
@@ -71,7 +70,7 @@ class WandbLoggerConfig:
     """Resume behaviour passed directly to wandb.init."""
 
     # Video recording configuration
-    video: VideoConfig = field(default_factory=VideoConfig)
+    video: VideoConfig = VideoConfig()
     """Video recording configuration."""
 
     headless_recording: bool = False
@@ -84,6 +83,6 @@ class WandbLoggerConfig:
     """Base directory for all logs and outputs."""
 
 
-# Union type for logger configs
+# Union type for logger configs (discriminator not supported in pydantic v1 dataclasses)
 # Note: TensorBoard is always enabled. This config only controls Weights & Biases.
-LoggerConfig = Annotated[Union[DisabledLoggerConfig, WandbLoggerConfig], Field(discriminator="type")]
+LoggerConfig = Union[DisabledLoggerConfig, WandbLoggerConfig]

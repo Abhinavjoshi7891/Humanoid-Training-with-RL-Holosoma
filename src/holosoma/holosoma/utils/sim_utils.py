@@ -98,8 +98,10 @@ def setup_isaaclab_launcher(config: ExperimentConfig | RunSimConfig, device: str
 
     # Check if video recording is enabled and add --enable_cameras flag
     video_enabled = config.logger.video.enabled or config.logger.headless_recording
+    print(f"DEBUG: Video enabled: {video_enabled}, Config Video: {config.logger.video.enabled}, Config Headless: {config.logger.headless_recording}")
     if video_enabled:
         args_cli.enable_cameras = True
+        print("DEBUG: Added --enable_cameras flag")
 
     app_launcher = AppLauncher(args_cli)
     simulation_app = app_launcher.app

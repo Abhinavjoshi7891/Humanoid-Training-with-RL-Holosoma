@@ -5,7 +5,12 @@ from enum import Enum
 from pathlib import Path
 from typing import Any
 
-from pydantic import model_validator
+try:
+    from pydantic import model_validator  # pydantic v2
+    PYDANTIC_V2 = True
+except ImportError:
+    from pydantic import root_validator  # pydantic v1
+    PYDANTIC_V2 = False
 from pydantic.dataclasses import dataclass
 
 from holosoma.config_types.viewer import ViewerConfig
@@ -278,20 +283,40 @@ class SceneFileConfig:
     urdf_settings: URDFSettings | None = None
     """URDF-specific settings. Defaults to None."""
 
-    @model_validator(mode="after")
-    def validate_urdf_transform_requirements(self) -> SceneFileConfig:
-        """Require transform_root_link when URDF transform is applied"""
-        if self.urdf_path:  # Only validate for URDF files
-            has_transform = self.position != [0.0, 0.0, 0.0] or self.orientation != [1.0, 0.0, 0.0, 0.0]
+    if PYDANTIC_V2:
+        @model_validator(mode="after")
+        def validate_urdf_transform_requirements(self) -> "SceneFileConfig":
+            """Require transform_root_link when URDF transform is applied"""
+            if self.urdf_path:  # Only validate for URDF files
+                has_transform = self.position != [0.0, 0.0, 0.0] or self.orientation != [1.0, 0.0, 0.0, 0.0]
 
-            if has_transform:
-                if not self.urdf_settings or not self.urdf_settings.transform_root_link:
-                    raise ValueError(
-                        f"URDF scene file '{self.urdf_path}' has position/orientation transform "
-                        f"but missing required 'urdf_settings.transform_root_link'. "
-                        f"Please specify which link to apply the transform to."
-                    )
-        return self
+                if has_transform:
+                    if not self.urdf_settings or not self.urdf_settings.transform_root_link:
+                        raise ValueError(
+                            f"URDF scene file '{self.urdf_path}' has position/orientation transform "
+                            f"but missing required 'urdf_settings.transform_root_link'. "
+                            f"Please specify which link to apply the transform to."
+                        )
+            return self
+    else:
+        @root_validator
+        def validate_urdf_transform_requirements(cls, values):
+            """Require transform_root_link when URDF transform is applied"""
+            urdf_path = values.get("urdf_path")
+            if urdf_path:  # Only validate for URDF files
+                position = values.get("position", [0.0, 0.0, 0.0])
+                orientation = values.get("orientation", [1.0, 0.0, 0.0, 0.0])
+                has_transform = position != [0.0, 0.0, 0.0] or orientation != [1.0, 0.0, 0.0, 0.0]
+
+                if has_transform:
+                    urdf_settings = values.get("urdf_settings")
+                    if not urdf_settings or not urdf_settings.transform_root_link:
+                        raise ValueError(
+                            f"URDF scene file '{urdf_path}' has position/orientation transform "
+                            f"but missing required 'urdf_settings.transform_root_link'. "
+                            f"Please specify which link to apply the transform to."
+                        )
+            return values
 
     def get_asset_path(self, format_type: str, fallback_root: str | None = None) -> str:
         """Get full path to asset file for specified format.

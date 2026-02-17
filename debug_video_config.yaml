@@ -1,0 +1,21 @@
+exp:g1-29dof-fast-sac
+logger:wandb
+simulator:isaacsim
+training:
+  num_envs: 16
+  headless: True
+
+algo:
+  config:
+    num_learning_iterations: 1000
+
+logger:
+  # Crucial: Disable this legacy flag as it might be overriding standard video logic
+  headless_recording: False 
+  
+  video:
+    enabled: True
+    interval: 50         # Record every 50 iterations
+    width: 480           # Smaller resolution
+    height: 360
+    use_recording_thread: False # Disable thread to avoid hanging
