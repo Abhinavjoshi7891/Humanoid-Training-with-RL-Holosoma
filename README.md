@@ -1,4 +1,50 @@
-# Holosoma
+# Holosoma (Consumer Hardware Fork)
+
+> [!NOTE]
+> **Credits**: This repository is a fork of the original [Holosoma](https://github.com/amazon-science/holosoma) framework developed by **Amazon Science**. Huge thanks to their team for open-sourcing this robust humanoid RL codebase.
+
+This fork extends the original framework with optimizations for **consumer-grade hardware** (e.g., 8GB VRAM laptop GPUs) and adds new capabilities for **Live Motion Retargeting**.
+
+---
+
+## 🚀 Key Differences in This Fork
+
+### 1. Optimized for Consumer Hardware (8GB VRAM)
+Running Isaac Sim with visual observations on an 8GB GPU often causes OOM crashes. We have tuned configurations to allow training with video feedback on standard laptops (e.g., RTX 4060).
+
+**The "Golden Command" for 8GB Cards:**
+Use this command to train the Unitree G1 without crashing:
+
+```bash
+python src/holosoma/holosoma/train_agent.py \
+    exp:g1-29dof-fast-sac \
+    logger:wandb \
+    simulator:isaacsim \
+    --training.num-envs 16 \
+    --training.headless True \
+    --algo.config.num-learning-iterations 1000 \
+    --logger.video.enabled True \
+    --logger.video.interval 50 \
+    --logger.video.width 480 \
+    --logger.video.height 360 \
+    --logger.video.use-recording-thread False \
+    --logger.headless-recording False
+```
+
+**Why this works?**
+*   **Headless**: Saves ~2GB VRAM by disabling the GUI.
+*   **480x360**: Minimal resolution strictly for verification.
+*   **Threading**: Threaded recording disabled to prevent shutdown hangs on smaller CPUs.
+
+### 2. Live Retargeting (Work in Progress)
+We are actively developing a **Live Retargeting** pipeline to stream human motion directly to the robot in real-time. This builds upon the offline retargeting in `src/holosoma_retargeting`.
+*   **Goal**: Enable teleoperation via simple webcams or VR inputs.
+*   **Status**: Active development.
+*   **Location**: Check `src/holosoma_retargeting/live` (coming soon).
+
+---
+
+# Holosoma (Original Documentation)
 
 Holosoma (Greek: "whole-body") is a comprehensive humanoid robotics framework for training and deploying reinforcement learning policies on humanoid robots, as well as motion retargeting. Supports locomotion (velocity tracking) and whole-body tracking tasks across multiple simulators (IsaacGym, IsaacSim, MJWarp, MuJoCo) with algorithms like PPO and FastSAC.
 
