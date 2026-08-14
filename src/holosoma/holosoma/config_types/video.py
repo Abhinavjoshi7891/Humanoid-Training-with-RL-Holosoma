@@ -5,9 +5,6 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Literal, Union
 
-from pydantic import Field
-from typing_extensions import Annotated
-
 
 @dataclass(frozen=True)
 class SphericalCameraConfig:

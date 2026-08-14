@@ -7,9 +7,11 @@ from typing import Any
 
 try:
     from pydantic import model_validator  # pydantic v2
+
     PYDANTIC_V2 = True
 except ImportError:
     from pydantic import root_validator  # pydantic v1
+
     PYDANTIC_V2 = False
 from pydantic.dataclasses import dataclass
 
@@ -284,8 +286,9 @@ class SceneFileConfig:
     """URDF-specific settings. Defaults to None."""
 
     if PYDANTIC_V2:
+
         @model_validator(mode="after")
-        def validate_urdf_transform_requirements(self) -> "SceneFileConfig":
+        def validate_urdf_transform_requirements(self) -> SceneFileConfig:
             """Require transform_root_link when URDF transform is applied"""
             if self.urdf_path:  # Only validate for URDF files
                 has_transform = self.position != [0.0, 0.0, 0.0] or self.orientation != [1.0, 0.0, 0.0, 0.0]
@@ -299,6 +302,7 @@ class SceneFileConfig:
                         )
             return self
     else:
+
         @root_validator
         def validate_urdf_transform_requirements(cls, values):
             """Require transform_root_link when URDF transform is applied"""

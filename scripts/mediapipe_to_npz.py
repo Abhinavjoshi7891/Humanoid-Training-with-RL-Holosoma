@@ -61,59 +61,62 @@ MP_RIGHT_FOOT_INDEX = 32
 
 # Full SAM3D joint name → index (from data_type.py SAM3D_DEMO_JOINTS)
 SAM3D_JOINT_NAMES = [
-    "root",                     # 0
-    "l_upleg",                  # 1
-    "l_lowleg",                 # 2
-    "l_foot",                   # 3
-    "l_talocrural",             # 4
-    "l_subtalar",               # 5
-    "l_transversetarsal",       # 6
-    "l_ball",                   # 7
-    "l_lowleg_twist1_proc",     # 8
-    "l_lowleg_twist2_proc",     # 9
-    "l_lowleg_twist3_proc",     # 10
-    "l_lowleg_twist4_proc",     # 11
-    "l_upleg_twist0_proc",      # 12
-    "l_upleg_twist1_proc",      # 13
-    "l_upleg_twist2_proc",      # 14
-    "l_upleg_twist3_proc",      # 15
-    "l_upleg_twist4_proc",      # 16
-    "r_upleg",                  # 17  (NOTE: SAM3D uses index 17 not 18!)
-    "r_lowleg",                 # 18
-    "r_foot",                   # 19
-    "r_talocrural",             # 20
-    "r_subtalar",               # 21
-    "r_transversetarsal",       # 22
-    "r_ball",                   # 23
-    "r_lowleg_twist1_proc",     # 24
-    "r_lowleg_twist2_proc",     # 25
-    "r_lowleg_twist3_proc",     # 26
-    "r_lowleg_twist4_proc",     # 27
-    "r_upleg_twist0_proc",      # 28
-    "r_upleg_twist1_proc",      # 29
-    "r_upleg_twist2_proc",      # 30
-    "r_upleg_twist3_proc",      # 31
-    "r_upleg_twist4_proc",      # 32
-    "c_spine0",                 # 33
-    "c_spine1",                 # 34
-    "c_spine2",                 # 35
-    "c_spine3",                 # 36
-    "r_clavicle",               # 37
-    "r_uparm",                  # 38
-    "r_lowarm",                 # 39
-    "r_wrist_twist",            # 40
-    "r_wrist",                  # 41
+    "root",  # 0
+    "l_upleg",  # 1
+    "l_lowleg",  # 2
+    "l_foot",  # 3
+    "l_talocrural",  # 4
+    "l_subtalar",  # 5
+    "l_transversetarsal",  # 6
+    "l_ball",  # 7
+    "l_lowleg_twist1_proc",  # 8
+    "l_lowleg_twist2_proc",  # 9
+    "l_lowleg_twist3_proc",  # 10
+    "l_lowleg_twist4_proc",  # 11
+    "l_upleg_twist0_proc",  # 12
+    "l_upleg_twist1_proc",  # 13
+    "l_upleg_twist2_proc",  # 14
+    "l_upleg_twist3_proc",  # 15
+    "l_upleg_twist4_proc",  # 16
+    "r_upleg",  # 17  (NOTE: SAM3D uses index 17 not 18!)
+    "r_lowleg",  # 18
+    "r_foot",  # 19
+    "r_talocrural",  # 20
+    "r_subtalar",  # 21
+    "r_transversetarsal",  # 22
+    "r_ball",  # 23
+    "r_lowleg_twist1_proc",  # 24
+    "r_lowleg_twist2_proc",  # 25
+    "r_lowleg_twist3_proc",  # 26
+    "r_lowleg_twist4_proc",  # 27
+    "r_upleg_twist0_proc",  # 28
+    "r_upleg_twist1_proc",  # 29
+    "r_upleg_twist2_proc",  # 30
+    "r_upleg_twist3_proc",  # 31
+    "r_upleg_twist4_proc",  # 32
+    "c_spine0",  # 33
+    "c_spine1",  # 34
+    "c_spine2",  # 35
+    "c_spine3",  # 36
+    "r_clavicle",  # 37
+    "r_uparm",  # 38
+    "r_lowarm",  # 39
+    "r_wrist_twist",  # 40
+    "r_wrist",  # 41
     # ... finger joints 42-62
 ]
 
 # Build SAM3D name→index map from the actual list
 _SAM3D_IDX = {}
 # We add src to path so we can import the actual list
-_src_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "src", "holosoma_retargeting", "holosoma_retargeting"))
+_src_root = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "src", "holosoma_retargeting", "holosoma_retargeting")
+)
 if os.path.isdir(_src_root):
     sys.path.insert(0, _src_root)
     try:
-        from config_types.data_type import SAM3D_DEMO_JOINTS  # noqa: E402
+        from config_types.data_type import SAM3D_DEMO_JOINTS
+
         _SAM3D_IDX = {name: i for i, name in enumerate(SAM3D_DEMO_JOINTS)}
         NUM_SAM3D_JOINTS = len(SAM3D_DEMO_JOINTS)
     except ImportError:
@@ -173,9 +176,9 @@ def landmarks_to_world(landmarks, frame_width, frame_height, depth_scale=1.0):
     """
     pts = np.zeros((33, 3))
     for i, lm in enumerate(landmarks):
-        pts[i, 0] = lm.x * frame_width   # pixels
-        pts[i, 1] = lm.y * frame_height   # pixels
-        pts[i, 2] = lm.z * frame_width    # MediaPipe z is relative depth, scaled like x
+        pts[i, 0] = lm.x * frame_width  # pixels
+        pts[i, 1] = lm.y * frame_height  # pixels
+        pts[i, 2] = lm.z * frame_width  # MediaPipe z is relative depth, scaled like x
 
     # Convert from pixels to approximate meters using torso as reference
     # Average torso length (shoulder midpoint to hip midpoint) ≈ 0.45m
@@ -211,20 +214,16 @@ def mediapipe_to_sam3d(mp_pts):
         SAM3D["l_lowleg"]: MP_LEFT_KNEE,
         SAM3D["l_foot"]: MP_LEFT_ANKLE,
         SAM3D["l_ball"]: MP_LEFT_FOOT_INDEX,
-
         SAM3D["r_upleg"]: MP_RIGHT_HIP,
         SAM3D["r_lowleg"]: MP_RIGHT_KNEE,
         SAM3D["r_foot"]: MP_RIGHT_ANKLE,
         SAM3D["r_ball"]: MP_RIGHT_FOOT_INDEX,
-
         SAM3D["l_uparm"]: MP_LEFT_SHOULDER,
         SAM3D["l_lowarm"]: MP_LEFT_ELBOW,
         SAM3D["l_wrist"]: MP_LEFT_WRIST,
-
         SAM3D["r_uparm"]: MP_RIGHT_SHOULDER,
         SAM3D["r_lowarm"]: MP_RIGHT_ELBOW,
         SAM3D["r_wrist"]: MP_RIGHT_WRIST,
-
         SAM3D["c_head"]: MP_NOSE,
     }
 
@@ -266,9 +265,9 @@ def mediapipe_to_sam3d(mp_pts):
     # ── Coordinate transform: Camera → Robot ─────────────────────────────
     # [x, y, z] → [z, -x, -y]
     transformed = np.zeros_like(sam3d)
-    transformed[:, 0] = sam3d[:, 2]    # X_robot = Z_camera (forward)
-    transformed[:, 1] = -sam3d[:, 0]   # Y_robot = -X_camera (left)
-    transformed[:, 2] = -sam3d[:, 1]   # Z_robot = -Y_camera (up)
+    transformed[:, 0] = sam3d[:, 2]  # X_robot = Z_camera (forward)
+    transformed[:, 1] = -sam3d[:, 0]  # Y_robot = -X_camera (left)
+    transformed[:, 2] = -sam3d[:, 1]  # Z_robot = -Y_camera (up)
 
     return transformed
 
@@ -276,7 +275,7 @@ def mediapipe_to_sam3d(mp_pts):
 def _interpolate_twist_joints(sam3d):
     """Fill in twist/proc joints by interpolating between parent and child."""
     # Left leg twists
-    _fill_twist(sam3d, SAM3D["l_lowleg"], SAM3D["l_foot"], 8, 4)   # l_lowleg_twist 1-4
+    _fill_twist(sam3d, SAM3D["l_lowleg"], SAM3D["l_foot"], 8, 4)  # l_lowleg_twist 1-4
     _fill_twist(sam3d, SAM3D["l_upleg"], SAM3D["l_lowleg"], 12, 5)  # l_upleg_twist 0-4
 
     # Right leg twists
@@ -350,8 +349,9 @@ def process_video(source, output_path, show_preview=True, max_frames=None):
     # Initialize MediaPipe Pose
     # Robust import for different MediaPipe versions/installs
     try:
-        import mediapipe.python.solutions.pose as mp_pose_module
         import mediapipe.python.solutions.drawing_utils as mp_drawing_module
+        import mediapipe.python.solutions.pose as mp_pose_module
+
         mp_pose = mp_pose_module
         mp_drawing = mp_drawing_module
     except ImportError:
@@ -360,15 +360,15 @@ def process_video(source, output_path, show_preview=True, max_frames=None):
             mp_drawing = mp.solutions.drawing_utils
         except AttributeError:
             # Fallback for some windows/linux envs
-            import mediapipe.solutions.pose as mp_pose
             import mediapipe.solutions.drawing_utils as mp_drawing
+            import mediapipe.solutions.pose as mp_pose
 
     all_frames = []
     frame_count = 0
 
     with mp_pose.Pose(
         static_image_mode=False,
-        model_complexity=2,        # Use the best model
+        model_complexity=2,  # Use the best model
         smooth_landmarks=True,
         enable_segmentation=False,
         min_detection_confidence=0.5,
@@ -411,10 +411,9 @@ def process_video(source, output_path, show_preview=True, max_frames=None):
                         mp_drawing.DrawingSpec(color=(0, 255, 0), thickness=2, circle_radius=3),
                         mp_drawing.DrawingSpec(color=(0, 0, 255), thickness=2),
                     )
-            else:
-                # No detection - repeat last frame or skip
-                if all_frames:
-                    all_frames.append(all_frames[-1].copy())
+            # No detection - repeat last frame or skip
+            elif all_frames:
+                all_frames.append(all_frames[-1].copy())
 
             frame_count += 1
 
@@ -425,8 +424,7 @@ def process_video(source, output_path, show_preview=True, max_frames=None):
                     pct = frame_count / total_frames_vid * 100
                     status += f" / {total_frames_vid} ({pct:.0f}%)"
                 status += f" | Poses: {len(all_frames)}"
-                cv2.putText(frame, status, (10, 30), cv2.FONT_HERSHEY_SIMPLEX,
-                            0.7, (0, 255, 0), 2)
+                cv2.putText(frame, status, (10, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 255, 0), 2)
 
                 cv2.imshow("MediaPipe Pose → Robot", frame)
                 key = cv2.waitKey(1) & 0xFF

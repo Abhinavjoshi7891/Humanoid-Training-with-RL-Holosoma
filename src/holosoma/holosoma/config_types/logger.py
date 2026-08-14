@@ -2,9 +2,8 @@ from __future__ import annotations
 
 from typing import Literal, Union
 
-from pydantic import ConfigDict, Field
+from pydantic import ConfigDict
 from pydantic.dataclasses import dataclass
-from typing_extensions import Annotated
 
 from holosoma.config_types.video import VideoConfig
 

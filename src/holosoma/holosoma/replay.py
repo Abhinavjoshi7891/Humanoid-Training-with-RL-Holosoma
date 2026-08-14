@@ -5,6 +5,7 @@ in a single environment for visualization. Avoids allocating training
 infrastructure (replay buffers, critics, optimizers) so it works on
 memory-constrained GPUs.
 """
+
 from __future__ import annotations
 
 import dataclasses
@@ -64,7 +65,6 @@ def replay(tyro_config: ExperimentConfig):
         env.simulator.simulator_config,
         viewer=dataclasses.replace(env.simulator.simulator_config.viewer, enable_tracking=True),
     )
-
 
     # Load checkpoint (actor weights only)
     checkpoint_path = load_checkpoint(tyro_config.training.checkpoint, "/tmp/replay_logs")

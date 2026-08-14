@@ -599,7 +599,7 @@ SAM3D_DEMO_JOINTS = [
     "r_eye_null",
     "l_eye",
     "l_eye_null",
-    "c_head_null"
+    "c_head_null",
 ]
 
 # Type alias for data formats - use str to allow dynamic data formats via DEMO_JOINTS_REGISTRY

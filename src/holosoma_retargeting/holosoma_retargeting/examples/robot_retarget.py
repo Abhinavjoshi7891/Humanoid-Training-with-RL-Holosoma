@@ -690,7 +690,7 @@ def main(cfg: RetargetingConfig) -> None:
         augmentation_translation=_AUGMENTATION_TRANSLATION,
     )
     logger.info(f"DEBUG: q_init base pos: {q_init[:3]}")
-    logger.info(f"DEBUG: human_joints[0,0] (Root) pos: {human_joints[0,0]}")
+    logger.info(f"DEBUG: human_joints[0,0] (Root) pos: {human_joints[0, 0]}")
 
     # Extract foot sticking sequences
     foot_sticking_sequences = extract_foot_sticking_sequence_velocity(human_joints, retargeter.demo_joints, toe_names)
@@ -706,13 +706,13 @@ def main(cfg: RetargetingConfig) -> None:
 
     # Retarget motion
     logger.info("Starting retargeting...")
-    
+
     # DEBUG: Check if human_joints actually moves
     human_var = np.var(human_joints, axis=0).sum()
     logger.info(f"DEBUG: Total human_joints variance entering retargeting: {human_var:.6f}")
     if human_var < 1e-6:
         logger.warning("DEBUG: Human joints are effectively static!")
-        
+
     retargeter.retarget_motion(
         human_joint_motions=human_joints,
         object_poses=object_poses,

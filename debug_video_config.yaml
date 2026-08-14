@@ -11,8 +11,8 @@ algo:
 
 logger:
   # Crucial: Disable this legacy flag as it might be overriding standard video logic
-  headless_recording: False 
-  
+  headless_recording: False
+
   video:
     enabled: True
     interval: 50         # Record every 50 iterations
